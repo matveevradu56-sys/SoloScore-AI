@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c29"><title>Lăutar Studio · Transcriere muzicală</title>
+  <link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="#atelier" aria-label="Lăutar Studio, atelier"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lăutar <em>Studio</em></a>
+  <nav aria-label="Navigare"><a href="#atelier">Atelier</a><a href="#biblioteca">Analize</a><a href="#masuratori">Evaluare</a></nav>
+  <button id="connection" class="connection"><span class="lamp"></span><span id="connectionLabel">Conectare cloud</span></button></div></header>
+<main>
+  <section id="atelier" class="view">
+    <div class="title-row"><div><h1>Atelier de transcriere</h1><p class="intro">Transcrie o interpretare solo și verifică partitura, pasaj cu pasaj.</p></div></div>
+    <div class="columns">
+      <article class="card source"><div class="card-title"><h2>Înregistrare</h2><span class="tag">MP3</span></div>
+        <div id="drop" class="drop"><span class="upload-icon" aria-hidden="true">♩</span><strong id="fileName">Adaugă înregistrarea</strong><p id="fileInfo">Trage fișierul MP3 aici sau alege-l de pe calculator.</p><label class="button light" for="audioFile" tabindex="0">Alege fișierul</label><input class="visually-hidden" id="audioFile" type="file" accept=".mp3,audio/mpeg"></div>
+        <details><summary>Interval, model și ritm</summary><div class="fields"><label>Început (s)<input id="start" type="number" min="0" step=".01" value="0"></label><label>Durată (s)<input id="length" type="number" min=".08" max="600" step=".01" placeholder="Până la final"></label><label>Model<select id="model"><option value="ensemble">Ansamblu</option><option value="basic-pitch">Basic Pitch</option><option value="crepe">CREPE tiny</option><option value="dsp">Analiză armonică</option></select></label><label>Tempo (BPM)<input id="tempo" type="number" min="20" max="400" step=".01" placeholder="Automat"></label><label>Măsură<select id="meter"><option value="">Automat</option><option>2/4</option><option>3/4</option><option>4/4</option><option>5/8</option><option>6/8</option><option>7/8</option><option>9/8</option></select></label></div><small>Maximum 10 minute și 80 MiB per analiză.</small></details>
+        <div class="action-row"><button id="run" class="primary">Transcrie în cloud</button><span role="status" id="jobState"></span></div><progress id="jobProgress" value="0" max="100" hidden></progress>
+      </article>
+      <aside class="engine card"><div class="card-title"><h2>Motor de analiză</h2><span class="bars" aria-hidden="true">▂▅▃▇▅</span></div>
+        <div class="method"><b>Basic Pitch</b><span>Note și atacuri</span></div><div class="method"><b>CREPE tiny</b><span>Înălțime și intonație</span></div><div class="method"><b>Analiză armonică</b><span>Parțiale și reatacuri</span></div>
+        <p>Motorul combină estimările și verifică notele prin resinteză. Poți asculta fiecare pasaj marcat pentru revizie.</p>
+      </aside>
+    </div>
+    <article class="card review" id="review"><div class="card-title"><h2>Ascultare comparată</h2><span id="reviewTitle" class="muted">Nicio analiză deschisă</span></div>
+      <div class="audition"><label>Sursă<select id="listen"><option value="source">Înregistrarea originală</option><option value="score">Partitura sintetizată</option></select></label>
+        <label>Viteză<select id="speed"><option value="1">1×</option><option value=".75">0,75×</option><option value=".5">0,5×</option><option value=".35">0,35×</option></select></label>
+        <label>De la (s)<input id="from" type="number" min="0" step=".01" value="0"></label><label>Până la (s)<input id="to" type="number" min=".01" step=".01" placeholder="Final"></label>
+        <label class="check"><input type="checkbox" id="loop"> În buclă</label><button class="dark" id="play">Redă</button><button id="stop" class="light">Oprește</button></div>
+      <audio id="audio" preload="metadata"></audio><p id="playState" class="muted" role="status"></p>
+      <div class="ribbon"><canvas id="timeline" aria-label="Note detectate în fragment. Lista completă se află sub grafic."></canvas><span id="timelineEmpty">Conturul melodic apare după transcriere.</span></div>
+      <div id="results" hidden><div id="stats" class="stats"></div>
+        <div class="result-grid"><section><h3>Pasaje de verificat</h3><p class="muted">Selectează un pasaj pentru a-i asculta limitele în context.</p><div id="uncertain"></div></section>
+        <section><h3>Partitură și export</h3><label>Instrument<select id="instrument"><option value="C">Do · sunet real</option><option value="Bb">Si♭</option><option value="Eb">Mi♭</option></select></label>
+        <div class="download"><button id="pdfView">Vezi partitura</button><button data-download="pdf">PDF A4</button><button data-download="midi">MIDI</button><button data-download="musicxml">MusicXML</button><button id="jsonDownload">Analiză JSON</button></div></section></div>
+        <details><summary>Evenimente și verificare acustică</summary><p id="iterationSummary"></p><div class="scroll"><table><thead><tr><th>Notă</th><th>Atac (s)</th><th>Durată (s)</th><th>Ornament / articulație</th><th>Încredere</th></tr></thead><tbody id="notes"></tbody></table></div></details>
+      </div>
+    </article>
+  </section>
+  <section id="biblioteca" class="view" hidden><h1>Analize</h1><p class="intro">Deschide o transcriere pentru audiție, verificare și export.</p>
+    <article class="card"><div class="card-title"><h2>Înregistrări analizate</h2><button id="refresh" class="light">Actualizează</button></div><div id="history"></div>
+      <div class="action-row"><label class="button light" for="jsonFile" tabindex="0">Deschide un raport JSON</label><input id="jsonFile" class="visually-hidden" type="file" accept=".json,application/json"></div></article></section>
+  <section id="masuratori" class="view" hidden><h1>Evaluarea transcrierii</h1><p class="intro">Rezultate măsurate pe fragmente audio cu note și ornamente de referință.</p><article class="card"><h2>Comparația modelelor</h2><p id="benchmarkInfo"></p><div class="scroll"><table id="benchTable"></table></div></article></section>
+</main>
+<footer>Lăutar Studio <span>Transcriere pentru instrumente melodice solo</span></footer>
+<dialog id="cloudDialog"><form id="cloudForm"><h2>Conectare la motorul cloud</h2><p>Introdu adresa serverului Lăutar și cheia sa de acces. Cheia se păstrează doar în memoria acestei pagini.</p><label>Adresă HTTPS<input id="endpoint" type="url" required placeholder="https://serverul-tău.onrender.com"></label><label>Cheie de acces<input id="token" type="password" required minlength="16" autocomplete="off"></label><p id="connectError" role="alert"></p><div class="action-row"><button type="submit" class="primary">Conectează</button><button type="button" id="closeDialog" class="light">Închide</button></div></form></dialog>
+<dialog id="scoreDialog" class="score-dialog"><div class="card-title"><h2>Previzualizare partitură</h2><button id="closeScore" class="light">Închide</button></div><iframe id="pdfFrame" title="Partitura PDF"></iframe></dialog>
+<div id="notice" hidden role="alert"></div>
+</body></html>
